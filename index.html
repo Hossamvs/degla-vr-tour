@@ -63,10 +63,12 @@ const STOPS = {
     links:[{to:'hall_e', via:[7.3,7.5]}]},
   bath:          {name:'Bathroom',               x:8.9, y:8.4,  head:270,
     links:[{to:'hall_e', via:[7.9,8.1]}]},
-  deck:          {name:'Garden - deck',          x:1.6, y:3.45, head:0,
-    links:[{to:'living_garden', via:[1.6,4.0]},{to:'gate', via:[1.1,2.0]}]},
-  gate:          {name:'Garden - gate',          x:1.05, y:1.0, head:0, z:0.72,
-    links:[{to:'deck', via:[1.1,2.0]}]}
+  deck:          {name:'Garden - deck',          x:1.5,  y:3.5,  head:180,
+    links:[{to:'living_garden', via:[1.6,4.0]},{to:'gate', via:[1.15,1.8]},{to:'garden_lounge', via:[3.4,2.4]}]},
+  gate:          {name:'Garden - gate',          x:1.15, y:0.9,  head:30,  z:0.40,
+    links:[{to:'deck', via:[1.3,2.2]},{to:'garden_lounge', via:[3.5,1.6]}]},
+  garden_lounge: {name:'Garden - lounge',        x:5.15, y:2.05, head:90,  z:0.40,
+    links:[{to:'gate', via:[2.8,1.5]},{to:'deck', via:[2.2,2.8]}]}
 };
 const START = 'living_a';
 
@@ -500,9 +502,9 @@ async function loadHouse(){
     const cg = new THREE.PlaneGeometry(10.16, 7.0); cg.rotateX(Math.PI/2);
     ceilingMesh = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xe9e6df, side: THREE.DoubleSide }));
     ceilingMesh.position.set(5.08, 2.70, -7.5); ceilingMesh.visible = false; scene.add(ceilingMesh);
-    // outdoor ground (lawn / street level at -0.90 m) and lights
+    // outdoor ground (lawn / street level at -1.20 m) and lights
     const gg = new THREE.PlaneGeometry(300, 300); gg.rotateX(-Math.PI/2);
-    groundMesh = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: 0x9aa98b })); groundMesh.position.set(5, -0.905, -5); groundMesh.visible = false; scene.add(groundMesh);
+    groundMesh = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: 0x9aa98b })); groundMesh.position.set(5, -1.205, -5); groundMesh.visible = false; scene.add(groundMesh);
     const amb = new THREE.AmbientLight(0xffffff, 0.62), sun = new THREE.DirectionalLight(0xffffff, 0.4); sun.position.set(-3, 8, 4);
     amb.visible = sun.visible = false; scene.add(amb, sun); walkLight = [amb, sun];
     res();
