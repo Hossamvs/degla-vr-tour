@@ -43,6 +43,7 @@
 <script src="GLTFLoader.js"></script>
 <script>
 // ---------- tour data (coordinates are plan metres: x = east, y = north) ----------
+const VER = '?v=20270101';   // change on every tour update so phones do not show old cached files
 const EYE = 1.6;
 const STOPS = {
   living_a:      {name:'Living room',            x:1.8, y:5.9,  head:0,
@@ -114,7 +115,7 @@ const loader = new THREE.TextureLoader();
 const cache = {};
 function getTex(id) {
   if (cache[id]) return cache[id];
-  cache[id] = new Promise((res, rej) => loader.load('pano/'+id+'.jpg', t => {
+  cache[id] = new Promise((res, rej) => loader.load('pano/'+id+'.jpg'+VER, t => {
     t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; t.magFilter=THREE.LinearFilter;
     t.encoding = THREE.sRGBEncoding; res(t);
   }, undefined, rej));
@@ -353,7 +354,7 @@ function groundAt(x, y){
 
 async function loadCollision(){
   if (grid) return grid;
-  const j = await (await fetch('collision.json')).json();
+  const j = await (await fetch('collision.json'+VER)).json();
   const bin = atob(j.bits), bytes = new Uint8Array(bin.length);
   for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
   const gb = atob(j.ground), gbytes = new Uint8Array(gb.length);
@@ -410,7 +411,7 @@ function applyPose(it){
 }
 async function setupInteractions(){
   inter = []; interById = {}; gateList = []; interMeshes = []; houseMeshes = [];
-  let man = []; try { man = await (await fetch('interactions.json')).json(); } catch(e){ return; }
+  let man = []; try { man = await (await fetch('interactions.json'+VER)).json(); } catch(e){ return; }
   const gateGroups = [];
   for (const e of man) {
     if (e.gateGroup) { gateGroups.push(e); continue; }
@@ -494,7 +495,7 @@ async function loadHouse(){
   houseLoading = true;
   const loading = document.getElementById('loading'); loading.textContent = 'Loading 3D model...'; loading.style.display = 'flex';
   await loadCollision();
-  await new Promise((res, rej) => new THREE.GLTFLoader().load('house.glb', gltf => {
+  await new Promise((res, rej) => new THREE.GLTFLoader().load('house.glb'+VER, gltf => {
     house = gltf.scene; house.position.x = -10;                               // model x includes a +10 m offset
     convertMats(house);
     house.visible = false; scene.add(house);
@@ -506,7 +507,7 @@ async function loadHouse(){
     res();
   }, undefined, rej));
   let intGltf = null;
-  try { intGltf = await new Promise((res, rej) => new THREE.GLTFLoader().load('interactive.glb', res, undefined, rej)); } catch(e){ console.log('no interactive.glb'); }
+  try { intGltf = await new Promise((res, rej) => new THREE.GLTFLoader().load('interactive.glb'+VER, res, undefined, rej)); } catch(e){ console.log('no interactive.glb'); }
   if (intGltf) { convertMats(intGltf.scene); house.add(intGltf.scene); await setupInteractions(); }
   loading.style.display = 'none'; houseLoading = false;
 }
