@@ -61,7 +61,7 @@ const STOPS = {
     links:[{to:'hall_w', via:[5.4,7.5]}]},
   bedroom:       {name:'Bedroom',                x:7.9, y:6.9,  head:200,
     links:[{to:'hall_e', via:[7.3,7.5]}]},
-  bath:          {name:'Bathroom',               x:8.9, y:8.4,  head:270,
+  bath:          {name:'Bathroom',               x:8.9, y:8.4,  head:270, walk:[8.5,8.15],
     links:[{to:'hall_e', via:[7.9,8.1]}]},
   deck:          {name:'Garden - deck',          x:1.5,  y:3.5,  head:180,
     links:[{to:'living_garden', via:[1.6,4.0]},{to:'gate', via:[1.15,1.8]},{to:'garden_lounge', via:[3.4,2.4]}]},
@@ -335,7 +335,7 @@ let EYE_H = Number(localStorage.getItem('eyeH') || 1.60);                      /
 const BODY_R = 0.16, IPD = 0.064;
 const TILT_START = 28, TILT_FULL = 55, MAX_SPEED = 0.8, MIN_SPEED = 0.2;      // look down 28..55 deg => walk forward, 0.2..0.8 m/s
 const WALK_BOUNDS = {x0:0.12, x1:10.06, y0:0.12, y1:10.62};                    // apartment + garden, inside the fence
-let walkMode = false, house = null, houseLoading = false, walkLight = [], ceilingMesh = null, groundMesh = null;
+let walkMode = false, house = null, houseLoading = false, walkLight = [], groundMesh = null;
 let wx = 5.6, wy = 8.1;                                                         // plan position (x east, y north), metres
 let grid = null;
 const bWalk = document.getElementById('bWalk');
@@ -498,14 +498,10 @@ async function loadHouse(){
     house = gltf.scene; house.position.x = -10;                               // model x includes a +10 m offset
     convertMats(house);
     house.visible = false; scene.add(house);
-    // flat ceiling for the apartment (z = 2.70 m)
-    const cg = new THREE.PlaneGeometry(10.16, 7.0); cg.rotateX(Math.PI/2);
-    ceilingMesh = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: 0xe9e6df, side: THREE.DoubleSide }));
-    ceilingMesh.position.set(5.08, 2.70, -7.5); ceilingMesh.visible = false; scene.add(ceilingMesh);
     // outdoor ground (lawn / street level at -1.20 m) and lights
     const gg = new THREE.PlaneGeometry(300, 300); gg.rotateX(-Math.PI/2);
     groundMesh = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: 0x9aa98b })); groundMesh.position.set(5, -1.205, -5); groundMesh.visible = false; scene.add(groundMesh);
-    const amb = new THREE.AmbientLight(0xffffff, 0.62), sun = new THREE.DirectionalLight(0xffffff, 0.4); sun.position.set(-3, 8, 4);
+    const amb = new THREE.AmbientLight(0xffffff, 0.8), sun = new THREE.DirectionalLight(0xffffff, 0.22); sun.position.set(-3, 8, 4);
     amb.visible = sun.visible = false; scene.add(amb, sun); walkLight = [amb, sun];
     res();
   }, undefined, rej));
@@ -517,23 +513,23 @@ async function loadHouse(){
 async function enterWalk(){
   try { await loadHouse(); } catch(e){ document.getElementById('loading').textContent = '3D model failed to load'; setTimeout(()=>document.getElementById('loading').style.display='none', 2500); houseLoading=false; return; }
   walkMode = true;
-  let sx = 5.6, sy = 8.1; const cs = STOPS[current]; if (cs && WALKABLE(current)) { sx = cs.x; sy = cs.y; }
+  let sx = 5.6, sy = 8.1; const cs = STOPS[current]; if (cs && WALKABLE(current)) [sx, sy] = cs.walk || [cs.x, cs.y];
   [wx, wy] = nearestFree(sx, sy); placeCamera();
-  pano.visible = false; hotspotGroup.visible = false; house.visible = true; ceilingMesh.visible = true; groundMesh.visible = true; walkLight.forEach(l => l.visible = true);
+  pano.visible = false; hotspotGroup.visible = false; house.visible = true; groundMesh.visible = true; walkLight.forEach(l => l.visible = true);
   scene.background = new THREE.Color(0xbcd3e6); camera.far = 200; camera.near = 0.05; camera.updateProjectionMatrix();
   bWalk.classList.add('on'); bWalk.textContent = 'Panoramas'; titleEl.textContent = 'Walking - look down to walk';
   document.getElementById('walkpad').style.display = vrOn ? 'none' : 'flex';
 }
 function leaveWalk(){
   walkMode = false; setEmissive(hoverIt, false); hoverIt = null; lockIt = null;
-  if (house) house.visible = false; if (ceilingMesh) ceilingMesh.visible = false; if (groundMesh) groundMesh.visible = false; walkLight.forEach(l => l.visible = false);
+  if (house) house.visible = false; if (groundMesh) groundMesh.visible = false; walkLight.forEach(l => l.visible = false);
   pano.visible = true; hotspotGroup.visible = true; scene.background = null;
   camera.position.set(0,0,0); camera.far = 2000; camera.near = 0.1; camera.updateProjectionMatrix();
   bWalk.classList.remove('on'); bWalk.textContent = 'Walk (3D)';
   document.getElementById('walkpad').style.display = 'none';
   if (current) titleEl.textContent = STOPS[current].name;
 }
-function teleportTo(id){ const s = STOPS[id]; [wx, wy] = nearestFree(s.x, s.y); placeCamera(); }
+function teleportTo(id){ const s = STOPS[id]; [wx, wy] = nearestFree(...(s.walk || [s.x, s.y])); placeCamera(); }
 bWalk.onclick = async () => {
   if (walkMode) {
     // back to the panorama stop nearest to where you are standing

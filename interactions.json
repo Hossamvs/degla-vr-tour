@@ -40,18 +40,12 @@
   {
     "id": "bedroom_door",
     "label": "Bedroom door",
-    "type": "slide",
-    "pivot": null,
-    "delta": [
-      0.95,
-      0.0
+    "type": "hinge",
+    "pivot": [
+      6.9,
+      7.45
     ],
-    "parts": [
-      "INT_bedroom_door_0",
-      "INT_bedroom_door_1",
-      "INT_bedroom_door_2",
-      "INT_bedroom_door_3"
-    ],
+    "delta": 60,
     "gate": {
       "rect": [
         6.86,
@@ -300,16 +294,6 @@
   },
   {
     "id": "k_wall9",
-    "label": "Cabinet door",
-    "type": "hinge",
-    "pivot": [
-      7.818000000000001,
-      10.29
-    ],
-    "delta": 100
-  },
-  {
-    "id": "k_wall10",
     "label": "Cabinet door",
     "type": "hinge",
     "pivot": [
